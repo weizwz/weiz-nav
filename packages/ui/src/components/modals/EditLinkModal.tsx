@@ -3,7 +3,13 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Modal, Form, Input, Select, ColorPicker, Space, Button, Row, Col } from 'antd';
 import type { Color } from 'antd/es/color-picker';
-import { UndoOutlined, ZoomInOutlined, ZoomOutOutlined, BgColorsOutlined } from '@ant-design/icons';
+import {
+  UndoOutlined,
+  ZoomInOutlined,
+  ZoomOutOutlined,
+  BgColorsOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons';
 import * as Icons from '@ant-design/icons';
 import { Link } from '@weiz-nav/core/link';
 import { PRESET_COLORS, isValidColor, getDefaultColor, isLightColor } from '../../utils/colorUtils';
@@ -178,6 +184,26 @@ export const EditLinkModal: React.FC<EditLinkModalProps> = ({ open, link, onCanc
     },
     [form, savedCustomIcon, savedIconifyIcon]
   );
+
+  // 强制刷新 Favicon 图标
+  const handleRefreshFavicon = useCallback(() => {
+    const url = form.getFieldValue('url')?.trim();
+    if (!url || !/^https?:\/\/.+/.test(url)) {
+      showError('请先输入有效的 HTTP/HTTPS 链接地址');
+      return;
+    }
+
+    const faviconUrl = getFaviconUrl(url, { larger: true });
+    if (!faviconUrl) {
+      showError('无法解析链接域名');
+      return;
+    }
+
+    const separator = faviconUrl.includes('?') ? '&' : '?';
+    const refreshedUrl = `${faviconUrl}${separator}t=${Date.now()}`;
+    form.setFieldsValue({ icon: refreshedUrl });
+    setPreviewIcon(refreshedUrl);
+  }, [form]);
 
   // 处理图标 URL 输入
   const handleIconUrlChange = useCallback(
@@ -454,13 +480,21 @@ export const EditLinkModal: React.FC<EditLinkModalProps> = ({ open, link, onCanc
                 />
               </Form.Item>
             ) : (
-              <Form.Item name="icon" className="flex-1 mb-0!">
+              <Form.Item name="icon" noStyle>
                 <Input
+                  className="flex-1"
                   placeholder={iconType === '1' ? '自动获取' : '输入图标 URL'}
                   disabled={iconType === '1'}
                   onChange={handleIconUrlChange}
                 />
               </Form.Item>
+            )}
+            {iconType === '1' && (
+              <Button
+                icon={<ReloadOutlined />}
+                onClick={handleRefreshFavicon}
+                title="强制刷新图标"
+              />
             )}
           </Space.Compact>
         </Form.Item>
