@@ -461,7 +461,7 @@ const LinkCardBase: React.FC<LinkCardProps> = ({
             <div
               className={`flex-none w-[5.5rem] flex items-center justify-center relative overflow-hidden dark:brightness-[0.8] ${
                 isLightColor(link.backgroundColor)
-                  ? 'text-gray-800 dark:text-gray-200'
+                  ? 'text-gray-800'
                   : 'text-white'
               }`}
               style={{

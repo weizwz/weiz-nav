@@ -535,7 +535,7 @@ export const EditLinkModal: React.FC<EditLinkModalProps> = ({ open, link, onCanc
                 {/* 预览卡片 */}
                 <div
                   className={`w-25 h-25 rounded-xl flex items-center justify-center relative overflow-hidden border border-input-border dark:border-dark-input-border dark:brightness-[0.8] transition-all ${
-                    isLightColor(previewBgColor) ? 'text-gray-800 dark:text-gray-200' : 'text-white'
+                    isLightColor(previewBgColor) ? 'text-gray-800' : 'text-white'
                   }`}
                   style={{ backgroundColor: previewBgColor }}
                 >

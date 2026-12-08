@@ -162,7 +162,7 @@ export const DataTable: React.FC<DataTableProps> = ({
             <div
               className={`w-6 h-6 rounded border border-gray-300 flex justify-center items-center mr-2 overflow-hidden ${
                 isLightColor(record.backgroundColor)
-                  ? 'text-gray-800 dark:text-gray-200'
+                  ? 'text-gray-800'
                   : 'text-white'
               }`}
               style={{ background: record.backgroundColor }}
