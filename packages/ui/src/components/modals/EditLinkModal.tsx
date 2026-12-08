@@ -282,6 +282,40 @@ export const EditLinkModal: React.FC<EditLinkModalProps> = ({ open, link, onCanc
         return;
       }
 
+      // 编辑模式下清理旧图标缓存，避免界面继续展示缓存的旧图标
+      if (link && typeof caches !== 'undefined') {
+        try {
+          const urlsToInvalidate = Array.from(
+            new Set(
+              [
+                link.icon,
+                values.icon,
+                link.url ? getFaviconUrl(link.url, { larger: true }) : null,
+                link.url ? getFaviconUrl(link.url, { larger: false }) : null,
+                values.url ? getFaviconUrl(values.url, { larger: true }) : null,
+                values.url ? getFaviconUrl(values.url, { larger: false }) : null,
+              ].filter(
+                (u): u is string =>
+                  Boolean(u) &&
+                  (u.startsWith('http://') || u.startsWith('https://') || u.startsWith('/'))
+              )
+            )
+          );
+
+          if (urlsToInvalidate.length > 0) {
+            const cacheNames = await caches.keys();
+            await Promise.all(
+              cacheNames.map(async (cacheName) => {
+                const cache = await caches.open(cacheName);
+                await Promise.all(urlsToInvalidate.map((u) => cache.delete(u)));
+              })
+            );
+          }
+        } catch {
+          // 忽略缓存清理异常，不影响正常保存
+        }
+      }
+
       // 构建链接数据 - 确保 iconScale 被包含
       const linkData: Partial<Link> = {
         ...values,

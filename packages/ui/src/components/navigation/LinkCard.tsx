@@ -123,8 +123,8 @@ const IconWithFallback: React.FC<{
           let response = await cache.match(targetUrl);
 
           if (!response) {
-            // 如果缓存未命中，发起请求并存入缓存
-            response = await fetch(targetUrl);
+            // 如果缓存未命中，发起请求并存入缓存（使用 reload 绕过浏览器旧 HTTP 缓存）
+            response = await fetch(targetUrl, { cache: 'reload' });
             if (response.ok) {
               await cache.put(targetUrl, response.clone());
             } else {
@@ -388,11 +388,12 @@ const LinkCardBase: React.FC<LinkCardProps> = ({
     }
 
     // 情况3: 没有自定义图标，或者图标是 favicon.im URL，尝试使用 favicon
-    if (faviconUrl) {
+    const targetFaviconUrl = link.icon && isFaviconUrl(link.icon) ? link.icon : faviconUrl;
+    if (targetFaviconUrl) {
       return (
         <IconWithFallback
           key={link.updatedAt}
-          src={faviconUrl}
+          src={targetFaviconUrl}
           alt={link.name}
           scale={scale}
         />
@@ -414,7 +415,7 @@ const LinkCardBase: React.FC<LinkCardProps> = ({
         }}
       />
     );
-  }, [link.icon, link.name, link.url, link.iconScale, link.backgroundColor]);
+  }, [link.icon, link.name, link.url, link.iconScale, link.backgroundColor, link.updatedAt]);
 
   return (
     <div
