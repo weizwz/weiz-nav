@@ -211,7 +211,7 @@ export default function Home() {
           {isLoading ? (
             <LinkGridSkeleton />
           ) : (
-            <LinkGrid onEdit={handleEdit} onDelete={handleDelete} />
+            <LinkGrid onAdd={handleAddClick} onEdit={handleEdit} onDelete={handleDelete} />
           )}
         </main>
       </div>

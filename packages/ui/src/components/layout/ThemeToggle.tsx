@@ -43,6 +43,7 @@ export default function ThemeToggle() {
       <Button
         type="text"
         className="transition-theme flex items-center justify-center"
+        size="middle"
         style={{
           fontSize: '18px',
           width: '40px',
@@ -76,7 +77,7 @@ export default function ThemeToggle() {
       <Button
         type="text"
         icon={isDark ? <SunOutlined aria-hidden="true" /> : <MoonOutlined aria-hidden="true" />}
-        size="large"
+        size="middle"
         onClick={toggleTheme}
         className="transition-theme flex items-center justify-center"
         aria-label={getTooltipTitle()}

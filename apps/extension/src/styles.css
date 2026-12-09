@@ -293,8 +293,10 @@ select:focus-visible {
 
 /* 现代搜索框样式 */
 .search-bar-modern.ant-input-affix-wrapper {
+  height: 36px !important;
+  min-height: 36px !important;
   border-radius: 24px;
-  padding: 8px 20px;
+  padding: 0 14px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
 }
@@ -308,11 +310,11 @@ select:focus-visible {
 }
 
 .search-bar-modern .ant-input {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .search-bar-modern .ant-input-prefix {
-  margin-right: 12px;
+  margin-right: 10px;
 }
 
 /* 搜索引擎下拉菜单样式优化 */

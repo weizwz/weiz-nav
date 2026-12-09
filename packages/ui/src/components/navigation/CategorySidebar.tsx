@@ -44,6 +44,7 @@ interface CategorySidebarProps {
  */
 interface DraggableCategoryItemProps {
   category: Category;
+  count: number;
   isSelected: boolean;
   onSelect: (categoryName: string) => void;
   onEdit: (category: Category) => void;
@@ -53,6 +54,7 @@ interface DraggableCategoryItemProps {
 
 const DraggableCategoryItem: React.FC<DraggableCategoryItemProps> = ({
   category,
+  count,
   isSelected,
   onSelect,
   onEdit,
@@ -119,10 +121,19 @@ const DraggableCategoryItem: React.FC<DraggableCategoryItemProps> = ({
 
           {/* 分类名称 */}
           <div
-            className={`flex-1 select-none text-sm font-medium ${isSelected ? 'text-white' : ''}`}
+            className={`flex-1 select-none text-sm font-medium truncate ${isSelected ? 'text-white' : ''}`}
           >
             {category.name}
           </div>
+
+          {/* 链接数量 */}
+          <span
+            className={`shrink-0 select-none text-xs tabular-nums ${
+              isSelected ? 'text-white/90' : 'text-gray-400 dark:text-gray-500'
+            }`}
+          >
+            {count}
+          </span>
         </div>
       </Dropdown>
     </div>
@@ -307,6 +318,16 @@ const CategorySidebarBase: React.FC<CategorySidebarProps> = ({ className, style 
     return IconComponent ? <IconComponent /> : <Icons.AppstoreOutlined />;
   }, []);
 
+  // 统计每个分类下的链接数量
+  const categoryLinkCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    links.forEach((link) => {
+      const cat = link.category || '未分类';
+      counts.set(cat, (counts.get(cat) || 0) + 1);
+    });
+    return counts;
+  }, [links]);
+
   // 计算未分类链接数量
   const uncategorizedCount = useMemo(
     () => links.filter((link) => !link.category || link.category === '').length,
@@ -355,6 +376,7 @@ const CategorySidebarBase: React.FC<CategorySidebarProps> = ({ className, style 
                   <DraggableCategoryItem
                     key={category.id}
                     category={category}
+                    count={categoryLinkCounts.get(category.name) || 0}
                     isSelected={currentCategory === category.name}
                     onSelect={handleCategoryChange}
                     onEdit={handleEditCategory}

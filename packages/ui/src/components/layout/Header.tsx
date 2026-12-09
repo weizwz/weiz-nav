@@ -26,7 +26,6 @@ interface HeaderProps {
 }
 
 const Header = memo(function Header({ onMenuClick, onManageClick }: HeaderProps) {
-  
   // 跳转到数据管理页面
   const handleManageClick = useCallback(() => {
     if (onManageClick) {
@@ -41,7 +40,7 @@ const Header = memo(function Header({ onMenuClick, onManageClick }: HeaderProps)
       className="w-full bg-(--background-main) border-b border-gray-200 dark:border-neutral-700 transition-theme"
       role="banner"
     >
-      <div className="container mx-auto px-4 py-3 sm:px-8">
+      <div className="w-full px-4 sm:px-6 py-2.5">
         {/* Desktop 布局 */}
         <div className="hidden md:flex items-center justify-between gap-6">
           {/* Logo/标题 */}
@@ -64,7 +63,7 @@ const Header = memo(function Header({ onMenuClick, onManageClick }: HeaderProps)
               <Button
                 type="text"
                 icon={<SettingOutlined aria-hidden="true" />}
-                size="large"
+                size="middle"
                 onClick={handleManageClick}
                 aria-label="打开数据管理页面"
                 title="数据管理"
@@ -75,7 +74,7 @@ const Header = memo(function Header({ onMenuClick, onManageClick }: HeaderProps)
               <Button
                 type="text"
                 icon={<GithubOutlined aria-hidden="true" />}
-                size="large"
+                size="middle"
                 onClick={() =>
                   window.open('https://github.com/weizwz/weiz-nav', '_blank', 'noopener,noreferrer')
                 }
