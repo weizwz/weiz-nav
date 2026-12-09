@@ -287,24 +287,40 @@ const CATEGORIZED_SET = new Set([
   ...LOGO_ICONS,
 ]);
 
-const ALL_BASE_NAMES = Object.keys(Icons)
-  .map((n) => n.replace(/(Outlined|Filled|TwoTone)$/, ''))
-  .filter(
-    (n, i, arr) =>
-      (`${n}Outlined` in Icons || `${n}Filled` in Icons || `${n}TwoTone` in Icons) &&
-      arr.indexOf(n) === i
-  );
+let cachedIconData: {
+  categories: Record<string, string[]>;
+  allIcons: string[];
+} | null = null;
 
-const ICON_CATEGORIES: Record<string, string[]> = {
-  通用: resolveIconNames(ALL_BASE_NAMES.filter((n) => !CATEGORIZED_SET.has(n))),
-  品牌: resolveIconNames(LOGO_ICONS),
-  数据: resolveIconNames(DATA_ICONS),
-  提示: resolveIconNames(SUGGESTION_ICONS),
-  编辑: resolveIconNames(EDITOR_ICONS),
-  方向: resolveIconNames(DIRECTION_ICONS),
-};
+function getIconData() {
+  if (cachedIconData) return cachedIconData;
+  if (typeof window === 'undefined') {
+    return { categories: {} as Record<string, string[]>, allIcons: [] as string[] };
+  }
 
-const ALL_ICONS = Array.from(new Set(Object.values(ICON_CATEGORIES).flat()));
+  const allBaseNames = Object.keys(Icons)
+    .map((n) => n.replace(/(Outlined|Filled|TwoTone)$/, ''))
+    .filter(
+      (n, i, arr) =>
+        (`${n}Outlined` in Icons || `${n}Filled` in Icons || `${n}TwoTone` in Icons) &&
+        arr.indexOf(n) === i
+    );
+
+  const categories: Record<string, string[]> = {
+    通用: resolveIconNames(allBaseNames.filter((n) => !CATEGORIZED_SET.has(n))),
+    品牌: resolveIconNames(LOGO_ICONS),
+    数据: resolveIconNames(DATA_ICONS),
+    提示: resolveIconNames(SUGGESTION_ICONS),
+    编辑: resolveIconNames(EDITOR_ICONS),
+    方向: resolveIconNames(DIRECTION_ICONS),
+  };
+
+  cachedIconData = {
+    categories,
+    allIcons: Array.from(new Set(Object.values(categories).flat())),
+  };
+  return cachedIconData;
+}
 
 interface IconPickerProps {
   value?: string;
@@ -342,11 +358,13 @@ export const IconPicker: React.FC<IconPickerProps> = ({ value = 'AppstoreOutline
     return IconComponent ? <IconComponent /> : null;
   };
 
+  const { categories, allIcons } = open ? getIconData() : { categories: {}, allIcons: [] };
+
   const keyword = searchText.trim().toLowerCase();
   const filteredIcons = useMemo(() => {
     if (!keyword) return [];
-    return ALL_ICONS.filter((name) => name.toLowerCase().includes(keyword));
-  }, [keyword]);
+    return allIcons.filter((name) => name.toLowerCase().includes(keyword));
+  }, [keyword, allIcons]);
 
   const renderIconGrid = (icons: string[]) => (
     <div className="h-48 overflow-y-auto">
@@ -376,14 +394,14 @@ export const IconPicker: React.FC<IconPickerProps> = ({ value = 'AppstoreOutline
     </div>
   );
 
-  const content = (
+  const content = open ? (
     <div className="w-[480px]">
       {keyword ? (
         renderIconGrid(filteredIcons)
       ) : (
         <Tabs
           size="small"
-          items={Object.entries(ICON_CATEGORIES).map(([category, icons]) => ({
+          items={Object.entries(categories).map(([category, icons]) => ({
             key: category,
             label: category,
             children: renderIconGrid(icons),
@@ -391,7 +409,7 @@ export const IconPicker: React.FC<IconPickerProps> = ({ value = 'AppstoreOutline
         />
       )}
     </div>
-  );
+  ) : null;
 
   return (
     <Popover
