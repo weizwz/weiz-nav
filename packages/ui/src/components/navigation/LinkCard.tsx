@@ -123,8 +123,8 @@ const IconWithFallback: React.FC<{
           let response = await cache.match(targetUrl);
 
           if (!response) {
-            // 如果缓存未命中，发起请求并存入缓存
-            response = await fetch(targetUrl);
+            // 如果缓存未命中，发起请求并存入缓存（使用 reload 绕过浏览器旧 HTTP 缓存）
+            response = await fetch(targetUrl, { cache: 'reload' });
             if (response.ok) {
               await cache.put(targetUrl, response.clone());
             } else {
@@ -170,7 +170,7 @@ const IconWithFallback: React.FC<{
         alt={`${alt}的图标`}
         decoding="async"
         loading="lazy"
-        className="w-[5.5rem] h-[5.5rem] object-contain transition-opacity duration-300"
+        className="w-20 h-20 object-contain transition-opacity duration-300"
         style={{
           transform: `scale(${scale})`,
         }}
@@ -197,7 +197,7 @@ const IconWithFallback: React.FC<{
       <img
         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
         alt="loading"
-        className="w-[5.5rem] h-[5.5rem] object-contain"
+        className="w-20 h-20 object-contain"
         style={{ transform: `scale(${scale})` }}
       />
     );
@@ -388,11 +388,12 @@ const LinkCardBase: React.FC<LinkCardProps> = ({
     }
 
     // 情况3: 没有自定义图标，或者图标是 favicon.im URL，尝试使用 favicon
-    if (faviconUrl) {
+    const targetFaviconUrl = link.icon && isFaviconUrl(link.icon) ? link.icon : faviconUrl;
+    if (targetFaviconUrl) {
       return (
         <IconWithFallback
           key={link.updatedAt}
-          src={faviconUrl}
+          src={targetFaviconUrl}
           alt={link.name}
           scale={scale}
         />
@@ -414,7 +415,7 @@ const LinkCardBase: React.FC<LinkCardProps> = ({
         }}
       />
     );
-  }, [link.icon, link.name, link.url, link.iconScale, link.backgroundColor]);
+  }, [link.icon, link.name, link.url, link.iconScale, link.backgroundColor, link.updatedAt]);
 
   return (
     <div
@@ -447,7 +448,7 @@ const LinkCardBase: React.FC<LinkCardProps> = ({
             tabIndex={0}
             role="button"
             aria-label={`打开 ${link.name}${link.description ? `，${link.description}` : ''}`}
-            className="link-card h-[5.5rem] box-content cursor-pointer! overflow-hidden rounded-xl"
+            className="link-card h-20 box-content cursor-pointer! overflow-hidden rounded-xl"
             styles={{
               body: {
                 height: '100%',
@@ -458,10 +459,8 @@ const LinkCardBase: React.FC<LinkCardProps> = ({
           >
             {/* 左侧：背景色 + 图标 */}
             <div
-              className={`flex-none w-[5.5rem] flex items-center justify-center relative overflow-hidden dark:brightness-[0.8] ${
-                isLightColor(link.backgroundColor)
-                  ? 'text-gray-800 dark:text-gray-200'
-                  : 'text-white'
+              className={`flex-none w-20 flex items-center justify-center relative overflow-hidden dark:brightness-[0.8] ${
+                isLightColor(link.backgroundColor) ? 'text-gray-800' : 'text-white'
               }`}
               style={{
                 backgroundColor: link.backgroundColor || '#bae0ff',
@@ -477,7 +476,7 @@ const LinkCardBase: React.FC<LinkCardProps> = ({
             {/* 右侧：名称 + 描述 */}
             <div className="w-full flex-1 flex flex-col justify-center p-3 bg-(--background-main) gap-1 overflow-hidden">
               {/* 名称 */}
-              <div className="text-[15px] font-semibold text-(--foreground) overflow-hidden text-ellipsis whitespace-nowrap leading-snug">
+              <div className="text-md font-semibold text-(--foreground) overflow-hidden text-ellipsis whitespace-nowrap leading-snug">
                 {link.name}
               </div>
 

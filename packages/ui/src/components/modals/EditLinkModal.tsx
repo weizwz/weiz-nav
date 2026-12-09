@@ -3,7 +3,13 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Modal, Form, Input, Select, ColorPicker, Space, Button, Row, Col } from 'antd';
 import type { Color } from 'antd/es/color-picker';
-import { UndoOutlined, ZoomInOutlined, ZoomOutOutlined, BgColorsOutlined } from '@ant-design/icons';
+import {
+  UndoOutlined,
+  ZoomInOutlined,
+  ZoomOutOutlined,
+  BgColorsOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons';
 import * as Icons from '@ant-design/icons';
 import { Link } from '@weiz-nav/core/link';
 import { PRESET_COLORS, isValidColor, getDefaultColor, isLightColor } from '../../utils/colorUtils';
@@ -179,6 +185,26 @@ export const EditLinkModal: React.FC<EditLinkModalProps> = ({ open, link, onCanc
     [form, savedCustomIcon, savedIconifyIcon]
   );
 
+  // 强制刷新 Favicon 图标
+  const handleRefreshFavicon = useCallback(() => {
+    const url = form.getFieldValue('url')?.trim();
+    if (!url || !/^https?:\/\/.+/.test(url)) {
+      showError('请先输入有效的 HTTP/HTTPS 链接地址');
+      return;
+    }
+
+    const faviconUrl = getFaviconUrl(url, { larger: true });
+    if (!faviconUrl) {
+      showError('无法解析链接域名');
+      return;
+    }
+
+    const separator = faviconUrl.includes('?') ? '&' : '?';
+    const refreshedUrl = `${faviconUrl}${separator}t=${Date.now()}`;
+    form.setFieldsValue({ icon: refreshedUrl });
+    setPreviewIcon(refreshedUrl);
+  }, [form]);
+
   // 处理图标 URL 输入
   const handleIconUrlChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -280,6 +306,40 @@ export const EditLinkModal: React.FC<EditLinkModalProps> = ({ open, link, onCanc
         showError('背景颜色格式无效，请选择有效的颜色');
         setLoading(false);
         return;
+      }
+
+      // 编辑模式下清理旧图标缓存，避免界面继续展示缓存的旧图标
+      if (link && typeof caches !== 'undefined') {
+        try {
+          const urlsToInvalidate = Array.from(
+            new Set(
+              [
+                link.icon,
+                values.icon,
+                link.url ? getFaviconUrl(link.url, { larger: true }) : null,
+                link.url ? getFaviconUrl(link.url, { larger: false }) : null,
+                values.url ? getFaviconUrl(values.url, { larger: true }) : null,
+                values.url ? getFaviconUrl(values.url, { larger: false }) : null,
+              ].filter(
+                (u): u is string =>
+                  Boolean(u) &&
+                  (u.startsWith('http://') || u.startsWith('https://') || u.startsWith('/'))
+              )
+            )
+          );
+
+          if (urlsToInvalidate.length > 0) {
+            const cacheNames = await caches.keys();
+            await Promise.all(
+              cacheNames.map(async (cacheName) => {
+                const cache = await caches.open(cacheName);
+                await Promise.all(urlsToInvalidate.map((u) => cache.delete(u)));
+              })
+            );
+          }
+        } catch {
+          // 忽略缓存清理异常，不影响正常保存
+        }
       }
 
       // 构建链接数据 - 确保 iconScale 被包含
@@ -420,13 +480,21 @@ export const EditLinkModal: React.FC<EditLinkModalProps> = ({ open, link, onCanc
                 />
               </Form.Item>
             ) : (
-              <Form.Item name="icon" className="flex-1 mb-0!">
+              <Form.Item name="icon" noStyle>
                 <Input
+                  className="flex-1"
                   placeholder={iconType === '1' ? '自动获取' : '输入图标 URL'}
                   disabled={iconType === '1'}
                   onChange={handleIconUrlChange}
                 />
               </Form.Item>
+            )}
+            {iconType === '1' && (
+              <Button
+                icon={<ReloadOutlined />}
+                onClick={handleRefreshFavicon}
+                title="强制刷新图标"
+              />
             )}
           </Space.Compact>
         </Form.Item>
@@ -467,7 +535,7 @@ export const EditLinkModal: React.FC<EditLinkModalProps> = ({ open, link, onCanc
                 {/* 预览卡片 */}
                 <div
                   className={`w-25 h-25 rounded-xl flex items-center justify-center relative overflow-hidden border border-input-border dark:border-dark-input-border dark:brightness-[0.8] transition-all ${
-                    isLightColor(previewBgColor) ? 'text-gray-800 dark:text-gray-200' : 'text-white'
+                    isLightColor(previewBgColor) ? 'text-gray-800' : 'text-white'
                   }`}
                   style={{ backgroundColor: previewBgColor }}
                 >

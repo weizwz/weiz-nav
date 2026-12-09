@@ -2,6 +2,7 @@
 
 import React, { useMemo, memo, useCallback } from 'react';
 import { Empty } from 'antd';
+import { PlusOutlined } from '@ant-design/icons';
 import {
   DndContext,
   closestCenter,
@@ -23,6 +24,7 @@ import { Link } from '@weiz-nav/core/link';
 import { showSuccess } from '../../utils/feedback';
 
 interface LinkGridProps {
+  onAdd?: () => void;
   onEdit?: (link: Link) => void;
   onDelete?: (id: string) => void;
   className?: string;
@@ -35,7 +37,7 @@ interface LinkGridProps {
  * 支持根据分类和搜索状态过滤链接
  * 使用 React.memo 和 useMemo 优化性能
  */
-const LinkGridBase: React.FC<LinkGridProps> = ({ onEdit, onDelete, className, style }) => {
+const LinkGridBase: React.FC<LinkGridProps> = ({ onAdd, onEdit, onDelete, className, style }) => {
   const dispatch = useAppDispatch();
   const links = useAppSelector((state) => state.links.items);
   const currentCategory = useAppSelector((state) => state.ui.currentCategory || '主页');
@@ -160,6 +162,17 @@ const LinkGridBase: React.FC<LinkGridProps> = ({ onEdit, onDelete, className, st
                 isDraggingEnabled={isDraggingEnabled}
               />
             ))}
+            {!isSearch && onAdd && (
+              <button
+                type="button"
+                onClick={onAdd}
+                aria-label="添加链接"
+                className="h-20 box-content rounded-xl border-1 border-dashed border-gray-300 dark:border-neutral-600 hover:border-(--primary) dark:hover:border-(--primary) bg-transparent hover:bg-blue-50/50 dark:hover:bg-blue-950/20 text-gray-500 dark:text-gray-400 hover:text-(--primary) flex items-center justify-center gap-2 cursor-pointer transition-all duration-200"
+              >
+                <PlusOutlined />
+                <span className="text-sm font-medium">添加链接</span>
+              </button>
+            )}
           </div>
         </SortableContext>
       </DndContext>
@@ -184,11 +197,7 @@ const LinkGridBase: React.FC<LinkGridProps> = ({ onEdit, onDelete, className, st
             .filter((link) => (link.category || '未分类') === categoryName)
             .sort((a, b) => a.order - b.order);
 
-          return (
-            <div key={categoryName}>
-              {renderGrid(categoryLinks, false, categoryName)}
-            </div>
-          );
+          return <div key={categoryName}>{renderGrid(categoryLinks, false, categoryName)}</div>;
         })}
     </>
   );

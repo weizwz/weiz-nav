@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Input, Dropdown, Space } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
-import type { MenuProps } from 'antd';
+import type { InputRef, MenuProps } from 'antd';
 import { useAppDispatch, useAppSelector } from '@weiz-nav/store/hooks';
 import { performDebouncedSearch } from '@weiz-nav/store/slices/searchSlice';
 import { setSearchEngine } from '@weiz-nav/store/slices/settingsSlice';
@@ -30,10 +30,26 @@ export default function SearchBar() {
   // 本地状态
   const [inputValue, setInputValue] = useState(searchQuery);
   const [mounted, setMounted] = useState(false);
+  const inputRef = useRef<InputRef>(null);
 
   // 等待客户端挂载，避免 hydration 错误
   useEffect(() => {
     setMounted(true);
+  }, []);
+
+  // 监听 Command+K / Ctrl+K 快捷键快速聚焦搜索框
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (inputRef.current?.input && inputRef.current.input.offsetParent !== null) {
+          e.preventDefault();
+          inputRef.current.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
   // 获取当前搜索引擎配置 - 服务端渲染时使用默认值
@@ -181,30 +197,39 @@ export default function SearchBar() {
   return (
     <div className="w-full max-w-2xl" role="search" aria-label="搜索导航">
       <Input
-        placeholder="搜索"
+        ref={inputRef}
+        placeholder="输入关键词进行站内搜索，或按回车键进行全网搜索"
         value={inputValue}
         onChange={handleInputChange}
         onKeyDown={handleKeyPress}
         allowClear
         prefix={
-          <Dropdown menu={{ items: menuItems }} trigger={['click']} placement="bottomLeft">
-            <div
-              className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity pr-1"
-              aria-label={`当前搜索引擎：${currentEngine.name}，点击切换搜索引擎`}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  (e.currentTarget as HTMLElement).click();
-                }
-              }}
-            >
-              {getEngineIcon(currentEngine.icon)}
-            </div>
-          </Dropdown>
+          <div className="flex items-center mr-1">
+            <Dropdown menu={{ items: menuItems }} trigger={['click']} placement="bottomLeft">
+              <div
+                className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+                aria-label={`当前搜索引擎：${currentEngine.name}，点击切换搜索引擎`}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    (e.currentTarget as HTMLElement).click();
+                  }
+                }}
+              >
+                {getEngineIcon(currentEngine.icon)}
+              </div>
+            </Dropdown>
+            <span className="h-4 w-px bg-gray-200 dark:bg-neutral-600 ml-1" aria-hidden="true" />
+          </div>
         }
-        className="search-bar-modern bg-white border hover:border-primary dark:hover:border-primary focus-within:border-primary dark:focus-within:border-primary pl-3! transition-all shadow-none!"
+        suffix={
+          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-xs font-sans text-gray-400 dark:text-gray-500 select-none pointer-events-none">
+            ⌘K
+          </kbd>
+        }
+        className="search-bar-modern h-9! py-1! rounded-full! bg-white border hover:border-primary dark:hover:border-primary focus-within:border-primary dark:focus-within:border-primary transition-all"
         aria-label="搜索输入框"
         role="searchbox"
         aria-describedby="search-description"

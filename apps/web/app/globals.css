@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 @source "../../../packages/ui/src";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -15,7 +15,7 @@
   --breakpoint-5xl: 160rem;
   --breakpoint-6xl: 184rem;
   --breakpoint-7xl: 208rem;
-  
+
   /* spacing */
   --spacing-22: 5.5rem;
 }
@@ -23,29 +23,29 @@
 /* CSS 自定义变量 - Light Theme */
 :root {
   /* 背景颜色 */
-  --background: #F8F9FB;
+  --background: #f8f9fb;
   --background-main: #ffffff;
   --background-secondary: #f5f5f5;
   --background-tertiary: #fafafa;
-  
+
   /* 前景颜色 - WCAG 2.1 AA 兼容 (对比度 ≥ 4.5:1) */
   --foreground: #1a1a1a;
   --foreground-secondary: #4a4a4a;
   --foreground-tertiary: #6b6b6b;
-  
+
   /* 边框颜色 */
   --border: #e5e5e5;
   --border-hover: #d4d4d4;
-  
+
   /* 主题色 */
   --primary: #1890ff;
   --primary-hover: #40a9ff;
   --primary-active: #096dd9;
-  
+
   /* 卡片阴影 */
   --card-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --card-shadow-hover: 0 4px 12px 0 rgba(0, 0, 0, 0.1);
-  
+
   /* 过渡时长 */
   --transition-duration: 300ms;
 }
@@ -53,25 +53,25 @@
 /* CSS 自定义变量 - Dark Theme */
 .dark {
   /* 背景颜色 */
-  --background: #1A1B1E;
+  --background: #1a1b1e;
   --background-main: #141414;
   --background-secondary: #171717;
   --background-tertiary: #262626;
-  
+
   /* 前景颜色 - WCAG 2.1 AA 兼容 (对比度 ≥ 4.5:1) */
   --foreground: #f5f5f5;
   --foreground-secondary: #b8b8b8;
   --foreground-tertiary: #8a8a8a;
-  
+
   /* 边框颜色 */
   --border: #262626;
   --border-hover: #404040;
-  
+
   /* 主题色 */
   --primary: #1890ff;
   --primary-hover: #40a9ff;
   --primary-active: #096dd9;
-  
+
   /* 卡片阴影 */
   --card-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
   --card-shadow-hover: 0 4px 12px 0 rgba(0, 0, 0, 0.5);
@@ -91,9 +91,9 @@ html {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-    'Noto Color Emoji';
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans',
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   min-height: 100vh;
   overflow-x: hidden;
   max-width: 100vw;
@@ -168,11 +168,12 @@ main {
   .text-balance {
     text-wrap: balance;
   }
-  
+
   .transition-theme {
-    transition: background-color var(--transition-duration) cubic-bezier(0.4, 0, 0.2, 1),
-                color var(--transition-duration) cubic-bezier(0.4, 0, 0.2, 1),
-                border-color var(--transition-duration) cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+      background-color var(--transition-duration) cubic-bezier(0.4, 0, 0.2, 1),
+      color var(--transition-duration) cubic-bezier(0.4, 0, 0.2, 1),
+      border-color var(--transition-duration) cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
@@ -186,8 +187,8 @@ main {
 /* 增强按钮和交互元素的焦点样式 */
 button:focus-visible,
 a:focus-visible,
-[role="button"]:focus-visible,
-[role="link"]:focus-visible,
+[role='button']:focus-visible,
+[role='link']:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
@@ -291,30 +292,6 @@ select:focus-visible {
   font-size: 14px;
 }
 
-/* 现代搜索框样式 */
-.search-bar-modern.ant-input-affix-wrapper {
-  border-radius: 24px;
-  padding: 8px 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s ease;
-}
-
-.search-bar-modern.ant-input-affix-wrapper:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-
-.search-bar-modern.ant-input-affix-wrapper-focused {
-  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.2);
-}
-
-.search-bar-modern .ant-input {
-  font-size: 15px;
-}
-
-.search-bar-modern .ant-input-prefix {
-  margin-right: 12px;
-}
-
 /* 搜索引擎下拉菜单样式优化 */
 .ant-dropdown-menu-item {
   transition: background-color 0.2s ease;
@@ -326,7 +303,9 @@ select:focus-visible {
 
 /* LinkCard 组件样式 */
 .link-card {
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
   box-shadow: var(--card-shadow);
 }
 
@@ -385,7 +364,8 @@ select:focus-visible {
 
 /* 安装成功动画 */
 @keyframes success-bounce {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
   50% {
@@ -404,7 +384,8 @@ select:focus-visible {
 }
 
 /* 确保 body 和 html 不会滚动 */
-html, body {
+html,
+body {
   overflow: hidden;
   height: 100%;
 }
@@ -429,7 +410,8 @@ aside {
 /* 移动端优化 */
 @media (max-width: 1023px) {
   /* 移动端允许整体滚动 */
-  html, body {
+  html,
+  body {
     overflow: auto;
   }
 }

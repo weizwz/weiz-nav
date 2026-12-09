@@ -329,7 +329,7 @@ export function ManageView({ onBack }: ManageViewProps) {
         className="flex-none w-full bg-(--background-main) border-b border-gray-200 dark:border-neutral-700 transition-theme"
         role="banner"
       >
-        <div className="container mx-auto px-4 py-3 sm:px-8 ">
+        <div className="w-full px-4 sm:px-6 py-2.5">
           <div className="flex justify-between items-center">
             {/* Logo/标题 */}
             <div className="flex items-center gap-3 py-2">
